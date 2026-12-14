@@ -16,6 +16,23 @@ func TestAdmissionHysteresis(t *testing.T) {
 		t.Fatal(a.target)
 	}
 }
+
+func TestAdmissionFairnessAndRelease(t *testing.T) {
+	a := NewAdmission(4, 10, 2)
+	if !a.Admit(true).Allowed || !a.Admit(true).Allowed {
+		t.Fatal("writes should receive their reserved share")
+	}
+	if a.Admit(true).Allowed {
+		t.Fatal("write share must be bounded")
+	}
+	if !a.Admit(false).Allowed {
+		t.Fatal("reads must remain admissible while writes are active")
+	}
+	a.Release(true)
+	if !a.Admit(true).Allowed {
+		t.Fatal("released write slot was not returned")
+	}
+}
 func TestTraceUnknownAndWAL(t *testing.T) {
 	tr := NewTracer(8)
 	now := time.Now()

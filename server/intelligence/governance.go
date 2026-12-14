@@ -25,6 +25,8 @@ type Admission struct {
 	mu                  sync.Mutex
 	read, write, target int
 	high, low           int
+	readInFlight        int
+	writeInFlight       int
 }
 
 func NewAdmission(initial, high, low int) *Admission {
@@ -48,17 +50,38 @@ func (a *Admission) Observe(p Pressure) {
 func (a *Admission) Admit(write bool) Decision {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	readLimit := (a.target + 1) / 2
+	writeLimit := a.target / 2
+	if writeLimit < 1 {
+		writeLimit = 1
+	}
+	if write && (a.writeInFlight >= writeLimit || a.readInFlight+a.writeInFlight >= a.target) {
+		return Decision{Reason: "write fairness budget exhausted", Budget: writeLimit - a.writeInFlight}
+	}
+	if !write && (a.readInFlight >= readLimit || a.readInFlight+a.writeInFlight >= a.target) {
+		return Decision{Reason: "read fairness budget exhausted", Budget: readLimit - a.readInFlight}
+	}
 	if a.target < 1 {
 		return Decision{Reason: "budget exhausted"}
 	}
 	if write {
-		a.write--
-		return Decision{true, "write budget", a.write}
+		a.writeInFlight++
+		return Decision{true, "write fairness budget", writeLimit - a.writeInFlight}
 	}
-	a.read--
-	return Decision{true, "read budget", a.read}
+	a.readInFlight++
+	return Decision{true, "read fairness budget", readLimit - a.readInFlight}
 }
-func (a *Admission) Reset() { a.mu.Lock(); a.read, a.write = a.target, a.target; a.mu.Unlock() }
+func (a *Admission) Release(write bool) {
+	a.mu.Lock()
+	if write && a.writeInFlight > 0 {
+		a.writeInFlight--
+	}
+	if !write && a.readInFlight > 0 {
+		a.readInFlight--
+	}
+	a.mu.Unlock()
+}
+func (a *Admission) Reset() {}
 
 type Stage string
 

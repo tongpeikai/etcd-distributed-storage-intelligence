@@ -14,6 +14,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	pb "go.etcd.io/etcd/api/v3/etcdserverpb"
+	"go.etcd.io/etcd/server/v3/etcdserver"
 	"go.etcd.io/etcd/server/v3/intelligence"
 )
 
@@ -50,7 +51,7 @@ func (a *adaptiveAdmission) intercept(ctx context.Context, req any, _ *grpc.Unar
 		return nil, status.Error(codes.ResourceExhausted, "etcd adaptive admission budget exhausted")
 	}
 	a.active.Add(1)
-	defer func() { a.active.Add(-1); a.gate.Reset() }()
+	defer func() { a.active.Add(-1); a.gate.Release(write) }()
 	return handler(ctx, req)
 }
 
