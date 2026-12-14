@@ -10,7 +10,7 @@ and real artifact exist; source presence alone is not acceptance.
 | MVCC compaction | `server/etcdserver/api/v3compactor/periodic.go` | `d3de3c5` | compactor tests and fixed/adaptive three-run data required | PARTIAL |
 | Watch isolation | `server/etcdserver/api/v3rpc/watch.go` | `928259a`, `2e0908a` | established-stream slow-consumer and recovery test required | PARTIAL |
 | Lease governance | `server/lease/lessor.go`, `server/etcdserver/server.go` | `45e6aa8`, `8e0bb27` | expiry storm and leader-switch data required | PARTIAL |
-| Quorum maintenance | `tools/maintenance-guard/main.go` | `ad2468d` | interrupted state machine and isolated restore required | PARTIAL |
+| Quorum maintenance | `tools/maintenance-guard/main.go`, `scripts/run_snapshot_restore_e2e.sh` | `ad2468d`, `0402e18` | `wsl.exe bash scripts/run_snapshot_restore_e2e.sh /home/kyle/etcd-restore-e2e`; `experiments/raw/snapshot-restore/result.json` | PARTIAL (restore verified; maintenance state-machine coverage remains) |
 | Deterministic faults | `scripts/run_three_node_smoke.sh`, `scripts/run_deterministic_experiment.sh` | `e9ba2ad`, `f5bd343` | network/disk faults and linearizability history required | PARTIAL |
 | Documentation/CI | `Documentation/intelligence-framework.md`, `CHANGELOG-intelligence.md` | various | bilingual README, CI, raw reports required | PARTIAL |
 
