@@ -4,8 +4,8 @@
 - [x] Lease expiry queue feedback with starvation floor
 - [x] Quorum-aware maintenance and isolated snapshot tool
 - [x] Deterministic three-node recovery report runner
-- [ ] Admission Apply/Backend pressure and fair read/write scheduling
-- [ ] Raft Apply and WAL batch evidence
+- [x] Admission Apply/Backend pressure and fair read/write scheduling
+- [x] Raft Apply and WAL batch evidence
 - [ ] MVCC maximum deferral protection
 - [ ] Unified experiments, race run, README/CI/report delivery
 
