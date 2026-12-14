@@ -22,13 +22,21 @@ type record struct {
 	Safe   bool   `json:"safe"`
 	Detail string `json:"detail"`
 }
+type state struct {
+	Completed map[string]record `json:"completed"`
+}
 
 func main() {
 	endpoints := flag.String("endpoints", "127.0.0.1:2379", "comma-separated client endpoints")
 	target := flag.String("defrag", "", "one endpoint to defragment after quorum checks")
 	snapshot := flag.String("snapshot", "", "write an isolated snapshot to this path")
 	dryRun := flag.Bool("dry-run", false, "check and record the plan without mutating the cluster")
+	statePath := flag.String("state", "maintenance-state.json", "persistent idempotency state file")
 	flag.Parse()
+	st := state{Completed: map[string]record{}}
+	if b, err := os.ReadFile(*statePath); err == nil {
+		_ = json.Unmarshal(b, &st)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	eps := strings.Split(*endpoints, ",")
@@ -59,6 +67,10 @@ func main() {
 		fail(fmt.Errorf("quorum safety check failed"))
 	}
 	if *target != "" {
+		if r, ok := st.Completed["defrag:"+*target]; ok {
+			recordJSON(r)
+			return
+		}
 		if (healthy-1)*2 <= voters {
 			recordJSON(record{"defrag", *target, false, "defragmentation could remove the last safe voter"})
 			fail(fmt.Errorf("refusing maintenance that risks quorum"))
@@ -69,8 +81,14 @@ func main() {
 				fail(err)
 			}
 		}
+		st.Completed["defrag:"+*target] = record{"defrag", *target, true, "completed"}
+		persist(*statePath, st)
 	}
 	if *snapshot != "" {
+		if r, ok := st.Completed["snapshot:"+*snapshot]; ok {
+			recordJSON(r)
+			return
+		}
 		recordJSON(record{"snapshot", *snapshot, true, "isolated snapshot requested"})
 		if !*dryRun {
 			s, err := cli.SnapshotWithVersion(ctx)
@@ -88,8 +106,17 @@ func main() {
 				fail(err)
 			}
 		}
+		st.Completed["snapshot:"+*snapshot] = record{"snapshot", *snapshot, true, "completed"}
+		persist(*statePath, st)
 	}
 }
 
 func recordJSON(r record) { b, _ := json.Marshal(r); fmt.Println(string(b)) }
 func fail(err error)      { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
+func persist(path string, st state) {
+	b, _ := json.MarshalIndent(st, "", "  ")
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, b, 0600); err == nil {
+		_ = os.Rename(tmp, path)
+	}
+}
