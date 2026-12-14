@@ -46,6 +46,7 @@ const minWatchProgressInterval = 100 * time.Millisecond
 // explicit recovery: events are never silently discarded and the client can
 // recreate the watch from its last acknowledged revision.
 const maxPendingWatchResponses = 1024
+const maxPendingWatchEvents = 100000
 
 type watchServer struct {
 	lg *zap.Logger
@@ -444,6 +445,11 @@ func (sws *serverWatchStream) sendLoop() {
 			}
 
 			start := time.Now()
+			if len(wresp.Events) > maxPendingWatchEvents {
+				sws.lg.Warn("watch response exceeded event memory budget; closing stream",
+					zap.Int("events", len(wresp.Events)), zap.Int64("watch-id", int64(wresp.WatchID)))
+				return
+			}
 
 			// TODO(fuweid): do we still need copy here?
 			evs := wresp.Events
@@ -475,10 +481,15 @@ func (sws *serverWatchStream) sendLoop() {
 			// if they announce on behalf of multiple watchers
 			if wresp.WatchID != clientv3.InvalidWatchID {
 				if _, okID := ids[wresp.WatchID]; !okID {
-					if len(pending[wresp.WatchID]) >= maxPendingWatchResponses {
+					pendingEvents := 0
+					for _, queued := range pending[wresp.WatchID] {
+						pendingEvents += len(queued.Events)
+					}
+					if len(pending[wresp.WatchID]) >= maxPendingWatchResponses || pendingEvents+len(evs) > maxPendingWatchEvents {
 						sws.lg.Warn("watch consumer exceeded pre-create response budget; closing stream",
 							zap.Int64("watch-id", int64(wresp.WatchID)),
-							zap.Int("pending-responses", len(pending[wresp.WatchID])))
+							zap.Int("pending-responses", len(pending[wresp.WatchID])),
+							zap.Int("pending-events", pendingEvents))
 						return
 					}
 					// buffer if id not yet announced
