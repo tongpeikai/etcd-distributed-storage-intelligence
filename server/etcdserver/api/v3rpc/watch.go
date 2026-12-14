@@ -41,6 +41,12 @@ import (
 
 const minWatchProgressInterval = 100 * time.Millisecond
 
+// maxPendingWatchResponses bounds responses received before the watch-create
+// control response can be delivered. Closing this stream at the boundary is
+// explicit recovery: events are never silently discarded and the client can
+// recreate the watch from its last acknowledged revision.
+const maxPendingWatchResponses = 1024
+
 type watchServer struct {
 	lg *zap.Logger
 
@@ -469,6 +475,12 @@ func (sws *serverWatchStream) sendLoop() {
 			// if they announce on behalf of multiple watchers
 			if wresp.WatchID != clientv3.InvalidWatchID {
 				if _, okID := ids[wresp.WatchID]; !okID {
+					if len(pending[wresp.WatchID]) >= maxPendingWatchResponses {
+						sws.lg.Warn("watch consumer exceeded pre-create response budget; closing stream",
+							zap.Int64("watch-id", int64(wresp.WatchID)),
+							zap.Int("pending-responses", len(pending[wresp.WatchID])))
+						return
+					}
 					// buffer if id not yet announced
 					wrs := append(pending[wresp.WatchID], wr)
 					pending[wresp.WatchID] = wrs
