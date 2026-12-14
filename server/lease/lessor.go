@@ -640,8 +640,17 @@ func (le *lessor) runLoop() {
 func (le *lessor) revokeExpiredLeases() {
 	var ls []*Lease
 
-	// rate limit
+	// Feed the number of already queued revoke batches back into the scanner.
+	// Keep a minimum of one so a sustained storm cannot starve the tail of the
+	// expiry heap indefinitely, while a full queue causes smaller batches and
+	// leaves proposal/apply capacity to ordinary requests.
 	revokeLimit := le.leaseRevokeRate / 2
+	if backlog := len(le.expiredC); backlog > 0 {
+		revokeLimit /= backlog + 1
+	}
+	if revokeLimit < 1 {
+		revokeLimit = 1
+	}
 
 	le.mu.RLock()
 	if le.isPrimary() {
