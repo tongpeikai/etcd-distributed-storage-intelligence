@@ -20,6 +20,12 @@
 
 etcd is a distributed reliable key-value store for the most critical data of a distributed system, with a focus on being:
 
+## Distributed Storage Intelligence Framework
+
+This checkout includes a deterministic engineering framework for storage
+governance and reproducible fault evidence. See the [bilingual framework README](./INTELLIGENCE_FRAMEWORK_README.md)
+and [acceptance matrix](./FINAL_ACCEPTANCE.md).
+
 * *Simple*: well-defined, user-facing API (gRPC)
 * *Secure*: automatic TLS with optional client cert authentication
 * *Fast*: benchmarked 10,000 writes/sec

@@ -42,6 +42,46 @@ func TestTraceUnknownAndWAL(t *testing.T) {
 		t.Fatal(tr.Trace("r", 1))
 	}
 }
+
+func TestTraceRecordsSamplingLossAndApplyBottleneck(t *testing.T) {
+	tr := NewTracer(2)
+	now := time.Now()
+	tr.Add(Event{"other", 9, Queued, now})
+	tr.Add(Event{"r", 2, Proposed, now.Add(time.Millisecond)})
+	tr.Add(Event{"r", 2, Applied, now.Add(2*time.Second)})
+	if tr.Dropped() != 1 {
+		t.Fatalf("dropped=%d, want 1", tr.Dropped())
+	}
+	if got := tr.Trace("r", 2); got.Bottleneck != "apply" || !got.Evidence {
+		t.Fatalf("trace=%+v", got)
+	}
+}
+
+func TestCompactionRetentionAndQuotaBoundaries(t *testing.T) {
+	if got := PlanCompaction(10, 100, 1000, 0, 10); got.Reason != "retention boundary" {
+		t.Fatalf("got=%+v", got)
+	}
+	if got := PlanCompaction(100, 900, 1000, 0, 10); got.Reason != "quota pressure" || got.Revision != 90 {
+		t.Fatalf("got=%+v", got)
+	}
+	if got := PlanCompaction(100, 50, 1000, 0, 10); got.Reason != "history growth" {
+		t.Fatalf("got=%+v", got)
+	}
+}
+
+func TestWatchLeaseAndMaintenanceSafety(t *testing.T) {
+	ordered := FairWatchOrder([]Watch{{ID: "z", Lag: 4}, {ID: "a", Lag: 4}, {ID: "b", Lag: 1}})
+	if ordered[0].ID != "b" || ordered[1].ID != "a" {
+		t.Fatalf("order=%+v", ordered)
+	}
+	if LeaseBudget(0, 0) != 0 || LeaseBudget(1000, 2000) != 25 {
+		t.Fatal("lease budget bounds changed")
+	}
+	ids, err := PlanMaintenance([]Member{{ID: 1, Healthy: true, Leader: true}, {ID: 2, Healthy: true}, {ID: 3, Healthy: true}})
+	if err != nil || len(ids) != 2 || ids[0] != 2 || ids[1] != 3 {
+		t.Fatalf("ids=%v err=%v", ids, err)
+	}
+}
 func TestPolicies(t *testing.T) {
 	if PlanCompaction(100, 90, 100, .9, 10).Batch != 100 {
 		t.Fatal("batch")

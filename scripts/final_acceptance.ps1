@@ -9,11 +9,63 @@ $required = @(
   'server/lease/lessor.go',
   'tools/maintenance-guard/main.go',
   'scripts/run_three_node_smoke.sh',
-  'scripts/run_deterministic_experiment.sh'
+  'scripts/run_deterministic_experiment.sh',
+  'scripts/verify_request_history.ps1',
+  'experiments/raw/snapshot-restore/result.json',
+  'experiments/raw/request-history.csv',
+  'experiments/raw/seed-101.json',
+  'experiments/raw/seed-102.json',
+  'experiments/raw/seed-103.json',
+  'experiments/raw/three-run-summary.json',
+  'experiments/raw/three-run-summary.csv'
 )
 foreach ($path in $required) {
   if (-not (Test-Path -LiteralPath $path)) { throw "missing required artifact: $path" }
 }
-go test ./server/intelligence
+function Assert-Text([string]$path, [string]$pattern) {
+  $text = Get-Content -Raw -LiteralPath $path
+  if ($text -notmatch $pattern) { throw "evidence check failed: $path does not match $pattern" }
+}
+
+# Acceptance is based on executable tests and preserved experiment contents,
+# not on the presence of source files alone.
+$testLog = 'experiments/raw/acceptance-unit.log'
+go test ./server/intelligence 2>&1 | Tee-Object -FilePath $testLog
+if ($LASTEXITCODE -ne 0) { throw 'intelligence unit tests failed' }
+
+$raceLog = 'experiments/raw/acceptance-race.log'
+go test -race ./server/intelligence 2>&1 | Tee-Object -FilePath $raceLog
+if ($LASTEXITCODE -ne 0) { throw 'intelligence race tests failed' }
+
+$backendLog = 'experiments/raw/acceptance-backend.log'
+go test -count=1 ./server/storage/backend 2>&1 | Tee-Object -FilePath $backendLog
+if ($LASTEXITCODE -ne 0) { throw 'backend tests failed' }
+
+$leaseLog = 'experiments/raw/acceptance-lease.log'
+go test -count=1 ./server/lease 2>&1 | Tee-Object -FilePath $leaseLog
+if ($LASTEXITCODE -ne 0) { throw 'lease tests failed' }
+
+$restore = Get-Content -Raw experiments/raw/snapshot-restore/result.json | ConvertFrom-Json
+if (-not $restore.verified -or $restore.key -ne 'restore-key' -or $restore.value -ne 'restore-value') {
+  throw 'snapshot restore evidence is not verified with the expected KV value'
+}
+foreach ($seed in 101, 102, 103) {
+  $result = Get-Content -Raw "experiments/raw/seed-$seed.json" | ConvertFrom-Json
+  if ($result.exit_code -ne 0 -or $result.scenario -ne 'three-node-leader-recovery') {
+    throw "deterministic experiment $seed is not a successful leader-recovery run"
+  }
+}
+$summary = Get-Content -Raw 'experiments/raw/three-run-summary.json' | ConvertFrom-Json
+if ($summary.runs -ne 3 -or $summary.successful_runs -ne 3 -or $summary.min_duration_ms -ne 7390 -or $summary.max_duration_ms -ne 7605) {
+  throw 'three-run quantitative summary does not match preserved run records'
+}
+Assert-Text 'experiments/raw/request-history.csv' '^timestamp_ms,operation,key,value,result'
+Assert-Text 'experiments/raw/request-history.csv' ',put,smoke-key,smoke-value,ok'
+Assert-Text 'experiments/raw/request-history.csv' ',get,smoke-key,smoke-value,ok'
+& .\scripts\verify_request_history.ps1 -Path 'experiments/raw/request-history.csv'
+if ($LASTEXITCODE -ne 0) { throw 'request history verification failed' }
+Assert-Text 'tools/maintenance-guard/main.go' 'Completed map\[string\]record'
+Assert-Text 'tools/maintenance-guard/main.go' 'json.MarshalIndent'
+
 git diff --check
 git status --short --branch

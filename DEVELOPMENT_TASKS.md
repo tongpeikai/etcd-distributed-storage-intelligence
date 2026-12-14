@@ -7,7 +7,15 @@
 - [x] Admission Apply/Backend pressure and fair read/write scheduling
 - [x] Raft Apply and WAL batch evidence
 - [x] MVCC maximum deferral protection
-- [ ] Unified experiments, race run, README/CI/report delivery
+- [x] Unified experiment records, request-history checker, README/CI/report delivery
+- [ ] Race run and complete Linux package/E2E acceptance
+
+Latest evidence work: `scripts/final_acceptance.ps1` now executes the
+intelligence unit and race tests and validates preserved snapshot, recovery,
+and request-history contents. The Windows Go toolchain cannot run the race
+gate because CGO is disabled and no native `gcc` is installed; WSL has `gcc`
+but no Go toolchain. The same gate is defined for Ubuntu in
+`.github/workflows/intelligence-framework.yaml`.
 
 The checked items are implemented in commits after `357f3fa`; unchecked items
 remain intentionally visible rather than represented as completed.

@@ -7,6 +7,8 @@
 /bin
 *.etcd
 *.log
+!experiments/raw/*.log
+!experiments/raw/snapshot-restore/*.log
 *.swp
 /etcd
 /hack/insta-discovery/.env

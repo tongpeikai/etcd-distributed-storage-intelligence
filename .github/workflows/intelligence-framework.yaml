@@ -1,0 +1,50 @@
+name: Intelligence framework acceptance
+
+on:
+  push:
+    paths:
+      - 'server/intelligence/**'
+      - 'scripts/final_acceptance.ps1'
+      - 'scripts/verify_request_history.ps1'
+      - 'experiments/raw/**'
+      - 'tools/maintenance-guard/**'
+      - '.github/workflows/intelligence-framework.yaml'
+  pull_request:
+    paths:
+      - 'server/intelligence/**'
+      - 'scripts/final_acceptance.ps1'
+      - 'scripts/verify_request_history.ps1'
+      - 'experiments/raw/**'
+      - 'tools/maintenance-guard/**'
+      - '.github/workflows/intelligence-framework.yaml'
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Materialize native client examples
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in client/v3/example*_test.go; do
+            target=$(tr -d '\r\n' < "$f")
+            cp "client/v3/$target" "$f"
+          done
+      - name: Run evidence-based acceptance
+        shell: pwsh
+        run: ./scripts/final_acceptance.ps1
+      - name: Run integration-facing package tests
+        shell: bash
+        run: |
+          go test ./server/etcdserver/api/v3rpc
+          go test ./server/storage/mvcc
+          go test ./server/etcdserver/api/v3compactor
+      - name: Race test changed governance packages
+        shell: bash
+        run: |
+          go vet ./server/intelligence ./server/lease
+          go test -race ./server/intelligence ./server/lease

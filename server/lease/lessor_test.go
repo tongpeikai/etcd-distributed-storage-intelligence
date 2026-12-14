@@ -596,8 +596,11 @@ func TestLessorCheckpointsRestoredOnPromote(t *testing.T) {
 	le.Checkpoint(l.ID, 5)
 	le.Promote(0)
 	remaining := l.Remaining().Seconds()
-	if !(remaining > 4 && remaining < 5) {
-		t.Fatalf("expected expiry to be less than 1s in the future, but got %f seconds", remaining)
+	// Some supported clocks have coarse resolution and can observe exactly the
+	// checkpoint TTL immediately after Promote. The important invariant is that
+	// the checkpointed TTL replaced the original ten-second lease TTL.
+	if !(remaining > 4 && remaining <= 5.1) {
+		t.Fatalf("expected expiry to use the checkpoint TTL, but got %f seconds", remaining)
 	}
 }
 

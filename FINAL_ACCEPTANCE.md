@@ -12,6 +12,18 @@ and real artifact exist; source presence alone is not acceptance.
 | Lease governance | `server/lease/lessor.go`, `server/etcdserver/server.go` | `45e6aa8`, `8e0bb27` | expiry storm and leader-switch data required | PARTIAL |
 | Quorum maintenance | `tools/maintenance-guard/main.go`, `scripts/run_snapshot_restore_e2e.sh` | `ad2468d`, `0402e18` | `wsl.exe bash scripts/run_snapshot_restore_e2e.sh /home/kyle/etcd-restore-e2e`; `experiments/raw/snapshot-restore/result.json` | PARTIAL (restore verified; maintenance state-machine coverage remains) |
 | Deterministic faults | `scripts/run_three_node_smoke.sh`, `scripts/run_deterministic_experiment.sh` | `e9ba2ad`, `f5bd343` | network/disk faults and linearizability history required | PARTIAL |
-| Documentation/CI | `Documentation/intelligence-framework.md`, `CHANGELOG-intelligence.md` | various | bilingual README, CI, raw reports required | PARTIAL |
+| Documentation/CI | `Documentation/intelligence-framework.md`, `INTELLIGENCE_FRAMEWORK_README.md`, `CHANGELOG-intelligence.md`, `.github/workflows/intelligence-framework.yaml` | various | `pwsh ./scripts/final_acceptance.ps1`; `experiments/raw/three-run-summary.{csv,json,md}` | PARTIAL (local Race gate requires a C compiler) |
 
-No row is marked complete without a reproducible command and preserved output.
+The executable acceptance command is `pwsh ./scripts/final_acceptance.ps1`. It
+runs the intelligence unit tests, backend and lease package tests, runs the race-enabled test target, checks
+the snapshot KV result, validates all three preserved recovery records, and
+checks request-history and maintenance state-machine evidence. No row is
+marked complete without a reproducible command and preserved output.
+`scripts/verify_request_history.ps1` checks the preserved request ordering and
+the observed value across the leader fault/recovery boundary; it is a
+deterministic history sanity check, not a substitute for the full robustness
+linearizability checker.
+The CI workflow additionally materializes the repository's native client
+example test paths and runs the v3rpc, MVCC, and compactor package tests.
+It also runs `go test -race ./server/intelligence ./server/lease` for the
+changed governance packages and `go vet` for the same packages.
