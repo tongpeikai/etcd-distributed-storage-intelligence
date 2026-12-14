@@ -22,5 +22,5 @@ cat >"$out/seed-${seed}.md" <<EOF
 - Duration: ${duration} ms
 - Exit code: 0
 
-The raw process output is in `seed-${seed}.log`.
+The raw process output is in seed-${seed}.log.
 EOF
