@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$HOME/etcd-fresh/dist"
+chmod +x "$root/etcd-linux" "$root/etcdctl-linux"
 data="$HOME/etcd-intelligence-smoke"
 rm -rf "$data"; mkdir -p "$data"
 for n in 1 2 3; do
