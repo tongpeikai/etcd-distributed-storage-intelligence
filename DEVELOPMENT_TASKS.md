@@ -1,6 +1,6 @@
 # Local development tasks
 
-- [x] Watch stream bounded pre-create backlog and explicit recovery close
+- [x] Watch stream bounded response/event memory budget and explicit recovery close
 - [x] Lease expiry queue feedback with starvation floor
 - [x] Quorum-aware maintenance and isolated snapshot tool
 - [x] Deterministic three-node recovery report runner

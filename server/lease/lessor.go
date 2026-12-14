@@ -188,7 +188,8 @@ type lessor struct {
 	// whether lessor should always persist remaining TTL (always enabled in v3.6).
 	checkpointPersist bool
 	// cluster is used to adapt lessor logic based on cluster version
-	cluster cluster
+	cluster  cluster
+	pressure func() float64
 }
 
 type cluster interface {
@@ -201,6 +202,8 @@ type LessorConfig struct {
 	CheckpointInterval         time.Duration
 	ExpiredLeasesRetryInterval time.Duration
 	CheckpointPersist          bool
+	// Pressure is an optional authoritative server load signal in [0,1].
+	Pressure func() float64
 
 	leaseRevokeRate int
 }
@@ -239,6 +242,7 @@ func newLessor(lg *zap.Logger, b backend.Backend, cluster cluster, cfg LessorCon
 		doneC:    make(chan struct{}),
 		lg:       lg,
 		cluster:  cluster,
+		pressure: cfg.Pressure,
 	}
 	l.initAndRecover()
 
@@ -650,6 +654,18 @@ func (le *lessor) revokeExpiredLeases() {
 	}
 	if revokeLimit < 1 {
 		revokeLimit = 1
+	}
+	if le.pressure != nil {
+		p := le.pressure()
+		if p >= .85 {
+			revokeLimit /= 4
+		}
+		if p >= .95 {
+			revokeLimit = 1
+		}
+		if revokeLimit < 1 {
+			revokeLimit = 1
+		}
 	}
 
 	le.mu.RLock()
