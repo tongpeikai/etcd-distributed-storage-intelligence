@@ -34,4 +34,5 @@ hack/tls-setup/certs
 /tools/proto-annotations/proto-annotations
 /tools/benchmark/benchmark
 /out
+/dist
 /etcd-dump-logs
