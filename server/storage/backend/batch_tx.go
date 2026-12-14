@@ -295,6 +295,7 @@ func (t *batchTx) commit(stop bool) {
 		spillSec.Observe(t.tx.Stats().SpillTime.Seconds())
 		writeSec.Observe(t.tx.Stats().WriteTime.Seconds())
 		commitSec.Observe(time.Since(start).Seconds())
+		atomic.StoreInt64(&t.backend.lastCommitNanos, time.Since(start).Nanoseconds())
 		atomic.AddInt64(&t.backend.commits, 1)
 
 		t.pending = 0

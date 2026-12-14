@@ -65,6 +65,11 @@ func (s *EtcdServer) CompactionPressure() float64 {
 	if a > p {
 		p = a
 	}
+	if c, ok := s.Backend().(interface{ LastCommitDuration() time.Duration }); ok {
+		if d := c.LastCommitDuration(); d >= 500*time.Millisecond && p < 1 {
+			p = .85
+		}
+	}
 	if p > 1 {
 		return 1
 	}

@@ -108,7 +108,8 @@ type backend struct {
 	// sizeInUse is the number of bytes actually used in the backend
 	sizeInUse int64
 	// commits counts number of commits since start
-	commits int64
+	commits         int64
+	lastCommitNanos int64
 	// openReadTxN is the number of currently open read transactions in the backend
 	openReadTxN int64
 	// mlock prevents backend database file to be swapped
@@ -148,6 +149,13 @@ type backend struct {
 	txPostLockInsideApplyHook func()
 
 	lg *zap.Logger
+}
+
+// LastCommitDuration returns the most recent Bolt commit duration. It is an
+// observation-only signal for adaptive background work; zero means no commit
+// has completed yet.
+func (b *backend) LastCommitDuration() time.Duration {
+	return time.Duration(atomic.LoadInt64(&b.lastCommitNanos))
 }
 
 type BackendConfig struct {
