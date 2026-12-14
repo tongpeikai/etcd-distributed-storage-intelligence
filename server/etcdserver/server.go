@@ -987,6 +987,7 @@ func (s *EtcdServer) applyAll(ep *etcdProgress, apply *toApply) {
 	defer pendingApplyCount.Add(-1)
 	s.applySnapshot(ep, apply)
 	s.applyEntries(ep, apply)
+	proposalTracer.Add(intelligence.Event{RequestID: "raft-batch", Index: ep.appliedi, Stage: intelligence.Applied, At: time.Now()})
 	backend.VerifyBackendConsistency(s.Backend(), s.Logger(), true, schema.AllBuckets...)
 
 	proposalsApplied.Set(float64(ep.appliedi))

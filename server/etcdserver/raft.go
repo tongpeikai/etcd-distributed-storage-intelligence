@@ -27,6 +27,7 @@ import (
 	"go.etcd.io/etcd/client/pkg/v3/logutil"
 	"go.etcd.io/etcd/pkg/v3/contention"
 	"go.etcd.io/etcd/server/v3/etcdserver/api/rafthttp"
+	"go.etcd.io/etcd/server/v3/intelligence"
 	serverstorage "go.etcd.io/etcd/server/v3/storage"
 	"go.etcd.io/raft/v3"
 	"go.etcd.io/raft/v3/raftpb"
@@ -255,6 +256,10 @@ func (r *raftNode) start(rh *raftReadyHandler) {
 				// gofail: var raftBeforeSave struct{}
 				if err := r.storage.Save(rd.HardState, rd.Entries); err != nil {
 					r.lg.Fatal("failed to save Raft hard state and entries", zap.Error(err))
+				}
+				if len(rd.Entries) > 0 {
+					last := rd.Entries[len(rd.Entries)-1]
+					proposalTracer.Add(intelligence.Event{RequestID: "raft-batch", Index: last.Index, Stage: intelligence.WAL, At: time.Now()})
 				}
 				if !raft.IsEmptyHardState(rd.HardState) {
 					proposalsCommitted.Set(float64(rd.HardState.GetCommit()))
