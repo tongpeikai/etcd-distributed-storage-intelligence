@@ -41,7 +41,10 @@ func (a *adaptiveAdmission) intercept(ctx context.Context, req any, _ *grpc.Unar
 	// by the real proposal wait path, so it includes Raft requests already
 	// accepted by this member rather than merely counting gRPC goroutines.
 	pending := etcdserver.PendingProposals()
-	a.gate.Observe(intelligence.Pressure{PendingRaft: int(pending)})
+	a.gate.Observe(intelligence.Pressure{
+		PendingRaft:  int(pending),
+		ApplyBacklog: int(etcdserver.PendingApply()),
+	})
 	write := isAdmissionWrite(req)
 	if d := a.gate.Admit(write); !d.Allowed {
 		return nil, status.Error(codes.ResourceExhausted, "etcd adaptive admission budget exhausted")

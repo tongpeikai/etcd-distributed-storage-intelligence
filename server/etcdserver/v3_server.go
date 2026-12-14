@@ -46,16 +46,25 @@ import (
 )
 
 var pendingProposalCount atomic.Int64
+var pendingApplyCount atomic.Int64
 var proposalTracer = intelligence.NewTracer(16384)
 
 // PendingProposals exposes the authoritative proposal wait count to opt-in
 // admission control without changing the proposal or apply protocol.
 func PendingProposals() int64 { return pendingProposalCount.Load() }
 
+// PendingApply reports batches currently executing in the state-machine apply
+// path. It is intentionally a count, not an invented per-request latency.
+func PendingApply() int64 { return pendingApplyCount.Load() }
+
 // CompactionPressure is an observation-only signal used by the auto compactor
 // to defer background work while the proposal/apply pipeline is saturated.
 func (s *EtcdServer) CompactionPressure() float64 {
 	p := float64(PendingProposals()) / 256.0
+	a := float64(PendingApply()) / 8.0
+	if a > p {
+		p = a
+	}
 	if p > 1 {
 		return 1
 	}
