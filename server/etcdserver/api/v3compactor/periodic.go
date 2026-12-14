@@ -46,6 +46,11 @@ type Periodic struct {
 	paused bool
 }
 
+// LoadProvider is an optional observation interface implemented by the server.
+// A value in [0,1] represents pressure from authoritative request/apply
+// signals. Compaction is deferred, never moved to a member-local revision.
+type LoadProvider interface{ CompactionPressure() float64 }
+
 // newPeriodic creates a new instance of Periodic compactor that purges
 // the log older than h Duration.
 func newPeriodic(lg *zap.Logger, clock clockwork.Clock, h time.Duration, rg RevGetter, c Compactable) *Periodic {
@@ -125,6 +130,10 @@ func (pc *Periodic) Run() {
 			}
 			rev := pc.revs[0]
 			if pc.clock.Now().Sub(lastSuccess) < baseInterval || rev == lastRevision {
+				continue
+			}
+			if lp, ok := pc.c.(LoadProvider); ok && lp.CompactionPressure() >= 0.85 {
+				pc.lg.Debug("deferring auto compaction under load", zap.Float64("pressure", lp.CompactionPressure()))
 				continue
 			}
 
