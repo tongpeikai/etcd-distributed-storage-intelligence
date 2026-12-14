@@ -132,7 +132,7 @@ func (pc *Periodic) Run() {
 			if pc.clock.Now().Sub(lastSuccess) < baseInterval || rev == lastRevision {
 				continue
 			}
-			if lp, ok := pc.c.(LoadProvider); ok && lp.CompactionPressure() >= 0.85 {
+			if lp, ok := pc.c.(LoadProvider); ok && lp.CompactionPressure() >= 0.85 && pc.clock.Now().Sub(lastSuccess) < 2*baseInterval {
 				pc.lg.Debug("deferring auto compaction under load", zap.Float64("pressure", lp.CompactionPressure()))
 				continue
 			}
