@@ -21,6 +21,7 @@ import (
 	errorspkg "errors"
 	"math"
 	"strconv"
+	"sync/atomic"
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"
@@ -38,10 +39,24 @@ import (
 	"go.etcd.io/etcd/server/v3/etcdserver/errors"
 	"go.etcd.io/etcd/server/v3/etcdserver/txn"
 	"go.etcd.io/etcd/server/v3/features"
+	"go.etcd.io/etcd/server/v3/intelligence"
 	"go.etcd.io/etcd/server/v3/lease"
 	"go.etcd.io/etcd/server/v3/lease/leasehttp"
 	"go.etcd.io/etcd/server/v3/storage/mvcc"
 )
+
+var pendingProposalCount atomic.Int64
+var proposalTracer = intelligence.NewTracer(16384)
+
+// PendingProposals exposes the authoritative proposal wait count to opt-in
+// admission control without changing the proposal or apply protocol.
+func PendingProposals() int64 { return pendingProposalCount.Load() }
+
+// ProposalTrace returns bounded evidence for a request. Missing stages remain
+// unknown and must not be interpreted as measured latency.
+func ProposalTrace(id string, index uint64) intelligence.Trace {
+	return proposalTracer.Trace(id, index)
+}
 
 const (
 	// In the health case, there might be a small gap (10s of entries) between
@@ -1087,6 +1102,8 @@ func (s *EtcdServer) processInternalRaftRequestOnce(ctx context.Context, r *pb.I
 		start   = time.Now()
 		reqType = getRequestType(r)
 	)
+	traceID := strconv.FormatUint(r.Header.ID, 10)
+	proposalTracer.Add(intelligence.Event{RequestID: traceID, Stage: intelligence.Queued, At: start})
 	defer func() {
 		success := err == nil
 		requestDurationSec.WithLabelValues(reqType, strconv.FormatBool(success)).Observe(time.Since(start).Seconds())
@@ -1113,16 +1130,20 @@ func (s *EtcdServer) processInternalRaftRequestOnce(ctx context.Context, r *pb.I
 	span := trace.SpanFromContext(ctx)
 	span.AddEvent("Send raft proposal")
 	err = s.r.Propose(cctx, data)
+	proposalTracer.Add(intelligence.Event{RequestID: traceID, Stage: intelligence.Proposed, At: time.Now()})
 	if err != nil {
 		proposalsFailed.Inc()
 		s.w.Trigger(id, nil) // GC wait
 		return nil, err
 	}
 	proposalsPending.Inc()
+	pendingProposalCount.Add(1)
+	defer pendingProposalCount.Add(-1)
 	defer proposalsPending.Dec()
 
 	select {
 	case x := <-ch:
+		proposalTracer.Add(intelligence.Event{RequestID: traceID, Stage: intelligence.Committed, At: time.Now()})
 		span.AddEvent("Receive raft result")
 		return x.(*apply2.Result), nil
 	case <-cctx.Done():

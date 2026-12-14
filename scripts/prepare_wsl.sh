@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export PATH="$HOME/toolchain/go/bin:$PATH"
-rm -rf "$HOME/etcd-fresh"
-cp -a "/mnt/d/shixi/分布式存储与文件系统/etcd-main" "$HOME/etcd-fresh"
-cd "$HOME/etcd-fresh"
+export PATH="/home/kyle/toolchain/go/bin:$PATH"
+rm -rf /home/kyle/etcd-fresh
+cp -a "/mnt/d/shixi/分布式存储与文件系统/etcd-main" /home/kyle/etcd-fresh
+cd /home/kyle/etcd-fresh
 for f in client/v3/example_*_test.go client/v3/concurrency/example_*_test.go; do
   target=$(tr -d '\r\n' < "$f")
   echo "link candidate $f: ${target:0:12}" >&2
