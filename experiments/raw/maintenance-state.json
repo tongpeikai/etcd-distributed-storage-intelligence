@@ -1,8 +1,8 @@
 {
   "completed": {
-    "snapshot:/home/kyle/etcd-maintenance-e2e/maintenance.db": {
+    "snapshot:maintenance.db": {
       "step": "snapshot",
-      "target": "/home/kyle/etcd-maintenance-e2e/maintenance.db",
+      "target": "maintenance.db",
       "safe": true,
       "detail": "completed"
     }

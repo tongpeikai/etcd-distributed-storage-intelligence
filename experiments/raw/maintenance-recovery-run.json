@@ -1,1 +1,1 @@
-{"step":"snapshot","target":"/home/kyle/etcd-maintenance-e2e/maintenance.db","safe":true,"detail":"completed"}
+{"step":"snapshot","target":"maintenance.db","safe":true,"detail":"completed"}

@@ -1,1 +1,1 @@
-{"source":"/home/kyle/etcd-restore-e2e/source.db","restored_endpoint":"127.0.0.1:4379","key":"restore-key","value":"restore-value","verified":true}
+{"source":"source.db","restored_endpoint":"127.0.0.1:4379","key":"restore-key","value":"restore-value","verified":true}
