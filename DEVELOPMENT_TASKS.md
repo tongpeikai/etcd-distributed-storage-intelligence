@@ -13,10 +13,10 @@
 
 Latest evidence work: `scripts/final_acceptance.ps1` now executes the
 intelligence unit and race tests and validates preserved snapshot, recovery,
-and request-history contents. The Windows Go toolchain cannot run the race
-gate because CGO is disabled and no native `gcc` is installed; WSL has `gcc`
-but no Go toolchain. The same gate is defined for Ubuntu in
-`.github/workflows/intelligence-framework.yaml`.
+and request-history contents. The WSL2 native copy now has Go 1.27.5, CGO, and
+GCC; Linux Race, package, integration, robustness, and three-node evidence are
+preserved under `experiments/raw`. The Windows-only Race limitation remains
+local and does not invalidate the Linux evidence path.
 
 The checked items are implemented in commits after `357f3fa`; unchecked items
 remain intentionally visible rather than represented as completed.

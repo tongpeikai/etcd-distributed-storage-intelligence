@@ -1,0 +1,11 @@
+# Linux test evidence
+
+Environment: WSL2 native filesystem `/home/kyle/etcd-fresh`, Go 1.27.5,
+`CGO_ENABLED=1`, GCC 13.3.0.
+
+- `go test -race ./server/intelligence ./server/lease` — PASS
+- `go test -count=1 ./server/etcdserver/api/v3rpc ./server/storage/mvcc ./server/etcdserver/api/v3compactor ./server/storage/backend` — PASS
+- `go test -tags=integration -count=1 ./tests/common -run 'TestKVPut$'` — PASS
+- `go test ./tools/maintenance-guard` — PASS
+- `go vet ./tools/maintenance-guard` — PASS
+- `go test -count=1 -timeout=2m ./tests/robustness -run '^TestRobustnessRegression/Issue13766$'` — PASS
