@@ -1,6 +1,7 @@
 name: Intelligence framework acceptance
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - 'server/intelligence/**'
