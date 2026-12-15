@@ -17,6 +17,7 @@ package v3rpc
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"math/rand"
 	"sync"
@@ -36,6 +37,7 @@ import (
 	"go.etcd.io/etcd/server/v3/auth"
 	"go.etcd.io/etcd/server/v3/etcdserver"
 	"go.etcd.io/etcd/server/v3/etcdserver/apply"
+	"go.etcd.io/etcd/server/v3/intelligence"
 	"go.etcd.io/etcd/server/v3/storage/mvcc"
 )
 
@@ -424,10 +426,11 @@ func (sws *serverWatchStream) sendLoop() {
 	interval := GetProgressReportInterval()
 	progressTicker := time.NewTicker(interval)
 
+	responses := fairWatchResponses(sws.watchStream.Chan())
 	defer func() {
 		progressTicker.Stop()
 		// drain the chan to clean up pending events
-		for ws := range sws.watchStream.Chan() {
+		for ws := range responses {
 			mvcc.ReportEventReceived(len(ws.Events))
 		}
 		for _, wrs := range pending {
@@ -439,7 +442,7 @@ func (sws *serverWatchStream) sendLoop() {
 
 	for {
 		select {
-		case wresp, ok := <-sws.watchStream.Chan():
+		case wresp, ok := <-responses:
 			if !ok {
 				return
 			}
@@ -595,6 +598,83 @@ func (sws *serverWatchStream) sendLoop() {
 			return
 		}
 	}
+}
+
+// fairWatchResponses batches only responses that are already ready. This keeps
+// the watch stream responsive while allowing lagging watches to take turns
+// with fresh watches when the MVCC stream has multiple responses queued.
+func fairWatchResponses(in <-chan mvcc.WatchResponse) <-chan mvcc.WatchResponse {
+	out := make(chan mvcc.WatchResponse, 32)
+	go func() {
+		defer close(out)
+		turn := 0
+		for {
+			first, ok := <-in
+			if !ok {
+				return
+			}
+			batch := []mvcc.WatchResponse{first}
+			for len(batch) < cap(out) {
+				select {
+				case next, ok := <-in:
+					if !ok {
+						for _, response := range orderWatchBatch(batch, turn) {
+							out <- response
+						}
+						return
+					}
+					batch = append(batch, next)
+				default:
+					for _, response := range orderWatchBatch(batch, turn) {
+						out <- response
+					}
+					turn++
+					batch = nil
+				}
+				if batch == nil {
+					break
+				}
+			}
+			if len(batch) == cap(out) {
+				for _, response := range orderWatchBatch(batch, turn) {
+					out <- response
+				}
+				turn++
+			}
+		}
+	}()
+	return out
+}
+
+func orderWatchBatch(batch []mvcc.WatchResponse, turn int) []mvcc.WatchResponse {
+	if len(batch) < 2 {
+		return batch
+	}
+	latest := int64(0)
+	for _, response := range batch {
+		if response.Revision > latest {
+			latest = response.Revision
+		}
+	}
+	ordered := make([]intelligence.Watch, 0, len(batch))
+	byID := make(map[string]mvcc.WatchResponse, len(batch))
+	for _, response := range batch {
+		id := fmt.Sprintf("%d", response.WatchID)
+		if _, exists := byID[id]; exists {
+			// A repeated watch in one batch may contain consecutive revisions.
+			// Keep the MVCC channel order so per-watch event order is invariant.
+			return batch
+		}
+		ordered = append(ordered, intelligence.Watch{ID: id, Lag: latest - response.Revision})
+		byID[id] = response
+	}
+	ordered = intelligence.FairWatchOrder(ordered)
+	result := make([]mvcc.WatchResponse, 0, len(ordered))
+	offset := turn % len(ordered)
+	for i := range ordered {
+		result = append(result, byID[ordered[(i+offset)%len(ordered)].ID])
+	}
+	return result
 }
 
 func IsCreateEvent(e *mvccpb.Event) bool {

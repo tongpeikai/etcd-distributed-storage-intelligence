@@ -24,6 +24,7 @@ import (
 	"go.uber.org/zap"
 
 	pb "go.etcd.io/etcd/api/v3/etcdserverpb"
+	"go.etcd.io/etcd/server/v3/intelligence"
 	"go.etcd.io/etcd/server/v3/storage/mvcc"
 )
 
@@ -132,8 +133,20 @@ func (pc *Periodic) Run() {
 			if pc.clock.Now().Sub(lastSuccess) < baseInterval || rev == lastRevision {
 				continue
 			}
-			if lp, ok := pc.c.(LoadProvider); ok && lp.CompactionPressure() >= 0.85 && pc.clock.Now().Sub(lastSuccess) < 2*baseInterval {
-				pc.lg.Debug("deferring auto compaction under load", zap.Float64("pressure", lp.CompactionPressure()))
+			// Use the newest sampled revision; calling Rev again would perturb
+			// the sampling cadence and can race the revision recorder.
+			latest := pc.revs[len(pc.revs)-1]
+			history := latest - rev
+			if history < 0 {
+				history = 0
+			}
+			pressure := 0.0
+			if lp, ok := pc.c.(LoadProvider); ok {
+				pressure = lp.CompactionPressure()
+			}
+			plan := intelligence.PlanCompaction(latest, history, int64(pc.getRetentions()), pressure, history)
+			if pressure >= 0.85 && plan.Reason == "quota pressure" && pc.clock.Now().Sub(lastSuccess) < 2*baseInterval {
+				pc.lg.Debug("deferring auto compaction under planned quota pressure", zap.Float64("pressure", pressure), zap.Int("batch", plan.Batch))
 				continue
 			}
 

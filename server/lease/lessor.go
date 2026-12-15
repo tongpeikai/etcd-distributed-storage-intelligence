@@ -28,6 +28,7 @@ import (
 
 	pb "go.etcd.io/etcd/api/v3/etcdserverpb"
 	"go.etcd.io/etcd/api/v3/version"
+	"go.etcd.io/etcd/server/v3/intelligence"
 	"go.etcd.io/etcd/server/v3/lease/leasepb"
 	"go.etcd.io/etcd/server/v3/storage/backend"
 	"go.etcd.io/etcd/server/v3/storage/schema"
@@ -655,8 +656,10 @@ func (le *lessor) revokeExpiredLeases() {
 	if revokeLimit < 1 {
 		revokeLimit = 1
 	}
+	pressureBacklog := 0
 	if le.pressure != nil {
 		p := le.pressure()
+		pressureBacklog = int(p * 2000)
 		if p >= .85 {
 			revokeLimit /= 4
 		}
@@ -669,6 +672,12 @@ func (le *lessor) revokeExpiredLeases() {
 	}
 
 	le.mu.RLock()
+	// Combine queued revoke work with authoritative pressure while retaining
+	// the local minimum of one lease per scan for starvation safety.
+	dynamicBudget := intelligence.LeaseBudget(len(le.leaseMap), pressureBacklog+len(le.expiredC)*100)
+	if dynamicBudget > 0 && dynamicBudget < revokeLimit {
+		revokeLimit = dynamicBudget
+	}
 	if le.isPrimary() {
 		ls = le.findExpiredLeases(revokeLimit)
 	}

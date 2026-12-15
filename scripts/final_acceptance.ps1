@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $required = @(
   'FINAL_ACCEPTANCE.md',
+  'RELEASE_AUDIT.md',
   'DEVELOPMENT_TASKS.md',
   'server/intelligence/governance.go',
   'server/etcdserver/api/v3rpc/admission.go',
@@ -31,7 +32,8 @@ $required = @(
   'experiments/raw/admission-load-1.json',
   'experiments/raw/admission-load-2.json',
   'experiments/raw/admission-load-3.json',
-  'experiments/raw/robustness-linearization.md'
+  'experiments/raw/robustness-linearization.md',
+  'experiments/raw/audit-integration-evidence.md'
 )
 foreach ($path in $required) {
   if (-not (Test-Path -LiteralPath $path)) { throw "missing required artifact: $path" }
@@ -122,6 +124,10 @@ Assert-Text 'experiments/raw/request-history.csv' ',get,smoke-key,smoke-value,ok
 if ($LASTEXITCODE -ne 0) { throw 'request history verification failed' }
 Assert-Text 'tools/maintenance-guard/main.go' 'Completed map\[string\]record'
 Assert-Text 'tools/maintenance-guard/main.go' 'json.MarshalIndent'
+Assert-Text 'server/etcdserver/api/v3rpc/watch.go' 'intelligence.FairWatchOrder'
+Assert-Text 'server/lease/lessor.go' 'intelligence.LeaseBudget'
+Assert-Text 'server/etcdserver/api/v3compactor/periodic.go' 'intelligence.PlanCompaction'
+Assert-Text 'experiments/raw/audit-integration-evidence.md' 'Issue17529'
 
 git diff --check
 git status --short --branch

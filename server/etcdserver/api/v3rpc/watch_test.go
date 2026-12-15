@@ -23,7 +23,22 @@ import (
 
 	pb "go.etcd.io/etcd/api/v3/etcdserverpb"
 	"go.etcd.io/etcd/api/v3/mvccpb"
+	"go.etcd.io/etcd/server/v3/storage/mvcc"
 )
+
+func TestFairWatchResponsesOrdersLagAndRotates(t *testing.T) {
+	in := make(chan mvcc.WatchResponse, 3)
+	in <- mvcc.WatchResponse{WatchID: 1, Revision: 7}
+	in <- mvcc.WatchResponse{WatchID: 2, Revision: 10}
+	in <- mvcc.WatchResponse{WatchID: 3, Revision: 9}
+	close(in)
+	out := fairWatchResponses(in)
+	got := []int64{int64((<-out).WatchID), int64((<-out).WatchID), int64((<-out).WatchID)}
+	want := []int64{2, 3, 1}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("watch dispatch order = %v, want %v", got, want)
+	}
+}
 
 func TestSendFragment(t *testing.T) {
 	tt := []struct {

@@ -8,9 +8,9 @@ turns runtime observations into bounded decisions for admission, Raft evidence,
 MVCC compaction, watch scheduling, lease expiry, and quorum-safe maintenance.
 
 Implemented capabilities include hysteretic read/write admission, request-stage
-evidence from proposal through WAL and apply, pressure-aware compaction,
-lag-aware watch ordering, lease expiry budgets, resumable quorum checks, and
-deterministic three-node recovery evidence.
+evidence from proposal through WAL and apply, runtime pressure-aware compaction
+planning, runtime lag-aware Watch response scheduling, pressure-fed Lease expiry
+budgets, resumable quorum checks, and deterministic three-node recovery evidence.
 
 ### Architecture
 
@@ -44,7 +44,9 @@ The acceptance script validates executable tests and preserved JSON/CSV evidence
 Race testing is configured in `.github/workflows/intelligence-framework.yaml`.
 Three preserved recovery runs completed successfully in 7390–7605 ms (mean
 7489.33 ms). These are small reproducible engineering experiments, not claims
-of production capacity or scientific generalization.
+of production capacity or scientific generalization. Post-audit runtime
+integration evidence is recorded in
+`experiments/raw/audit-integration-evidence.md`.
 
 ## 中文
 
@@ -52,8 +54,8 @@ of production capacity or scientific generalization.
 的一致性语义，而是根据运行时观测，为准入控制、Raft 证据、MVCC 压缩、
 Watch 调度、Lease 过期治理和 Quorum 安全维护提供有界决策。
 
-已实现带滞回的读写公平准入、Proposal/WAL/Apply 证据追踪、压力感知压缩、
-Revision Lag 感知 Watch 排序、Lease 过期预算、可恢复 Quorum 检查，以及三
+已实现带滞回的读写公平准入、Proposal/WAL/Apply 证据追踪、运行时压力感知压缩
+规划、Revision Lag 感知 Watch 响应调度、压力反馈 Lease 过期预算、可恢复 Quorum 检查，以及三
 节点 Leader 故障恢复实验记录。
 
 ```text

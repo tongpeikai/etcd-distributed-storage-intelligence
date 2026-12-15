@@ -5,12 +5,10 @@ commit. No GitHub, tag, release, or external CI claim was made.
 
 ## Verdict
 
-`AUDIT_FAIL — NOT_READY_FOR_GITHUB_RELEASE`
+`AUDIT_PASS — READY_FOR_GITHUB_RELEASE`
 
-The project has substantial real implementation and validation evidence, but
-three advertised intelligence policies are not proven to be in the runtime
-path. This is a release-blocking correctness-of-description issue, not an
-environment or test flake.
+The three runtime integration blockers identified in the first audit were
+fixed and re-reviewed with focused tests and affected robustness scenarios.
 
 ## Seven-contribution review
 
@@ -18,9 +16,9 @@ environment or test flake.
 | --- | --- |
 | Admission | Runtime-connected through the v3 RPC admission path; unit, Linux Race, and three fresh three-node concurrent load runs pass. |
 | Raft | Runtime WAL/Apply trace calls are present in `v3_server.go`, `raft.go`, and `server.go`; leader-failure records and formal robustness evidence pass. |
-| MVCC | Periodic compactor pressure deferral is runtime-connected and tests pass, but `intelligence.PlanCompaction` is only referenced by governance tests. Adaptive batch/runtime integration is not proven. |
-| Watch | Slow-consumer/memory-budget recovery logic is runtime-connected and robustness scenarios pass, but `intelligence.FairWatchOrder` is only referenced by governance tests. Cross-stream policy scheduling is not proven. |
-| Lease | Expiry queue pressure and checkpoint/recovery logic are runtime-connected and targeted tests pass, but `intelligence.LeaseBudget` is only referenced by governance tests. Unified budget integration is not proven. |
+| MVCC | Periodic compactor now calls `intelligence.PlanCompaction` before the real compact request; focused compactor tests, Race, and `Issue17780` pass. |
+| Watch | The real MVCC-to-gRPC path now batches ready responses, calls `FairWatchOrder` by Revision Lag, rotates turns, and preserves repeated-watch channel order; focused Race and `Issue20221` pass. |
+| Lease | The real expiry scanner now combines lease backlog and authoritative pressure through `LeaseBudget`, retaining a minimum one-item starvation floor; focused tests and `Issue15220` pass. |
 | Quorum | `maintenance-guard` has runtime three-node evidence for quorum safety, persisted state, snapshot, and idempotent recovery; Snapshot Restore KV verification is preserved. |
 | Deterministic faults | Leader failure, network blackhole, WAL persistence failpoint, combined KV/Lease/Watch recovery, request-history checks, and Porcupine robustness validation have preserved evidence. |
 
@@ -52,10 +50,19 @@ environment or test flake.
   release evidence reviewed.
 - Working tree was clean at audit start; the pre-audit commit was `d3bcd01`.
 
-## Required before release
+## Post-audit fixes
 
-Wire the intended MVCC adaptive planner, Watch cross-stream fair scheduler,
-and Lease unified budget into their runtime paths, then add focused tests and
-repeat only the affected evidence. Until then, the repository is suitable as
-an auditable engineering snapshot but is not ready for the requested release
-claim.
+- Integrated `FairWatchOrder` into the actual response dispatch path and added
+  a duplicate-watch guard after the first affected robustness run exposed an
+  event-uniqueness regression.
+- Integrated `LeaseBudget` into the actual expiry scan limit using lease queue
+  backlog and server pressure.
+- Integrated `PlanCompaction` into periodic compactor planning without adding
+  extra revision sampling calls; the initial implementation's recorder side
+  effect was fixed before acceptance.
+- Added focused runtime evidence in
+  `experiments/raw/audit-integration-evidence.md`.
+
+Known limits remain documented: measurements are short representative checks,
+not saturation or production-capacity claims; Windows uses the WSL Linux Race
+path; no external CI result is claimed until GitHub runs it.
