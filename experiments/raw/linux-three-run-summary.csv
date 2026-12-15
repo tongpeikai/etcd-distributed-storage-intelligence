@@ -1,0 +1,2 @@
+scenario,runs,min_duration_ms,max_duration_ms,mean_duration_ms,successful_runs
+three-node-leader-recovery,3,7345,7471,7390.67,3

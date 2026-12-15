@@ -259,7 +259,7 @@ func (r *raftNode) start(rh *raftReadyHandler) {
 				}
 				if len(rd.Entries) > 0 {
 					last := rd.Entries[len(rd.Entries)-1]
-					proposalTracer.Add(intelligence.Event{RequestID: "raft-batch", Index: last.Index, Stage: intelligence.WAL, At: time.Now()})
+					proposalTracer.Add(intelligence.Event{RequestID: "raft-batch", Index: last.GetIndex(), Stage: intelligence.WAL, At: time.Now()})
 				}
 				if !raft.IsEmptyHardState(rd.HardState) {
 					proposalsCommitted.Set(float64(rd.HardState.GetCommit()))

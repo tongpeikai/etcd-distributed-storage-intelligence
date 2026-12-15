@@ -8,7 +8,8 @@
 - [x] Raft Apply and WAL batch evidence
 - [x] MVCC maximum deferral protection
 - [x] Unified experiment records, request-history checker, README/CI/report delivery
-- [ ] Race run and complete Linux package/E2E acceptance
+- [x] Linux Race run, package tests, and formal robustness linearization scenario
+- [ ] Complete Linux package/E2E acceptance across all remaining scenarios
 
 Latest evidence work: `scripts/final_acceptance.ps1` now executes the
 intelligence unit and race tests and validates preserved snapshot, recovery,

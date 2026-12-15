@@ -1,0 +1,5 @@
+timestamp_ms,operation,key,value,result
+1797303761838,put,smoke-key,smoke-value,ok
+1797303761847,get,smoke-key,smoke-value,ok
+1797303761862,fault,leader,n1,terminate
+1797303766880,recovery,cluster,,ok

@@ -11,7 +11,7 @@ and real artifact exist; source presence alone is not acceptance.
 | Watch isolation | `server/etcdserver/api/v3rpc/watch.go` | `928259a`, `2e0908a` | established-stream slow-consumer and recovery test required | PARTIAL |
 | Lease governance | `server/lease/lessor.go`, `server/etcdserver/server.go` | `45e6aa8`, `8e0bb27` | expiry storm and leader-switch data required | PARTIAL |
 | Quorum maintenance | `tools/maintenance-guard/main.go`, `scripts/run_snapshot_restore_e2e.sh` | `ad2468d`, `0402e18` | `wsl.exe bash scripts/run_snapshot_restore_e2e.sh /home/kyle/etcd-restore-e2e`; `experiments/raw/snapshot-restore/result.json` | PARTIAL (restore verified; maintenance state-machine coverage remains) |
-| Deterministic faults | `scripts/run_three_node_smoke.sh`, `scripts/run_deterministic_experiment.sh` | `e9ba2ad`, `f5bd343` | network/disk faults and linearizability history required | PARTIAL |
+| Deterministic faults | `scripts/run_three_node_smoke.sh`, `scripts/run_deterministic_experiment.sh`, `experiments/raw/robustness-linearization.md` | `e9ba2ad`, `f5bd343` | Linux three-node runs plus upstream robustness/Porcupine regression command | PARTIAL (formal linearization scenario passed; disk/network combination matrix remains) |
 | Documentation/CI | `Documentation/intelligence-framework.md`, `INTELLIGENCE_FRAMEWORK_README.md`, `CHANGELOG-intelligence.md`, `.github/workflows/intelligence-framework.yaml` | various | `pwsh ./scripts/final_acceptance.ps1`; `experiments/raw/three-run-summary.{csv,json,md}` | PARTIAL (local Race gate requires a C compiler) |
 
 The executable acceptance command is `pwsh ./scripts/final_acceptance.ps1`. It

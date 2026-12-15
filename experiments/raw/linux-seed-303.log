@@ -1,0 +1,14 @@
+{"level":"warn","ts":"2026-12-15T11:02:56.668840+0800","caller":"flags/flag.go:94","msg":"unrecognized environment variable","environment-variable":"ETCDCTL_API=3"}
+OK
+{"level":"warn","ts":"2026-12-15T11:02:56.679432+0800","caller":"flags/flag.go:94","msg":"unrecognized environment variable","environment-variable":"ETCDCTL_API=3"}
+{"level":"warn","ts":"2026-12-15T11:02:56.689154+0800","caller":"flags/flag.go:94","msg":"unrecognized environment variable","environment-variable":"ETCDCTL_API=3"}
+┌─────────────────┬──────────────────┬───────────────┬─────────────────┬─────────┬────────┬───────────────────────┬────────┬───────────┬────────────┬───────────┬────────────┬────────────────────┬────────┬──────────────────────────┬───────────────────┐
+│    ENDPOINT     │        ID        │    VERSION    │ STORAGE VERSION │ DB SIZE │ IN USE │ PERCENTAGE NOT IN USE │ QUOTA  │ IS LEADER │ IS LEARNER │ RAFT TERM │ RAFT INDEX │ RAFT APPLIED INDEX │ ERRORS │ DOWNGRADE TARGET VERSION │ DOWNGRADE ENABLED │
+├─────────────────┼──────────────────┼───────────────┼─────────────────┼─────────┼────────┼───────────────────────┼────────┼───────────┼────────────┼───────────┼────────────┼────────────────────┼────────┼──────────────────────────┼───────────────────┤
+│  127.0.0.1:2679 │ e5de8f9b03f1a3fc │ 3.8.0-alpha.0 │           3.8.0 │   20 kB │  16 kB │                   20% │ 2.1 GB │     false │      false │         2 │         10 │                 10 │        │                          │             false │
+│ 127.0.0.1:12679 │ fba11447bb150cea │ 3.8.0-alpha.0 │           3.8.0 │   20 kB │  16 kB │                   20% │ 2.1 GB │      true │      false │         2 │         10 │                 10 │        │                          │             false │
+│ 127.0.0.1:22679 │ d55aa3be5e26373c │ 3.8.0-alpha.0 │           3.8.0 │   20 kB │  16 kB │                   20% │ 2.1 GB │     false │      false │         2 │         10 │                 10 │        │                          │             false │
+└─────────────────┴──────────────────┴───────────────┴─────────────────┴─────────┴────────┴───────────────────────┴────────┴───────────┴────────────┴───────────┴────────────┴────────────────────┴────────┴──────────────────────────┴───────────────────┘
+{"level":"warn","ts":"2026-12-15T11:03:01.706475+0800","caller":"flags/flag.go:94","msg":"unrecognized environment variable","environment-variable":"ETCDCTL_API=3"}
+127.0.0.1:12679 is healthy: successfully committed proposal: took = 1.81569ms
+127.0.0.1:22679 is healthy: successfully committed proposal: took = 2.064052ms

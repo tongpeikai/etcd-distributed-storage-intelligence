@@ -4,7 +4,7 @@ seed="${1:-47}"
 out="${2:-$HOME/etcd-intelligence-results}"
 mkdir -p "$out"
 start=$(date +%s%3N)
-"$(dirname "$0")/run_three_node_smoke.sh" >"$out/seed-${seed}.log" 2>&1
+ETCD_INTELLIGENCE_SMOKE_DATA="$out/cluster-${seed}" ETCD_INTELLIGENCE_PORT_BASE=$((2379 + (seed % 10) * 100)) bash "$(dirname "$0")/run_three_node_smoke.sh" >"$out/seed-${seed}.log" 2>&1
 end=$(date +%s%3N)
 duration=$((end-start))
 cat >"$out/seed-${seed}.json" <<EOF

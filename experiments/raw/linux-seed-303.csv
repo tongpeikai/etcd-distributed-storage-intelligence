@@ -1,0 +1,2 @@
+seed,scenario,duration_ms,exit_code
+303,three-node-leader-recovery,7356,0

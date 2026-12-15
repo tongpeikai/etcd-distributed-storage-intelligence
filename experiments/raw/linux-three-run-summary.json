@@ -1,0 +1,10 @@
+{
+  "scenario": "three-node-leader-recovery",
+  "runs": 3,
+  "durations_ms": [7345, 7471, 7356],
+  "min_duration_ms": 7345,
+  "max_duration_ms": 7471,
+  "mean_duration_ms": 7390.67,
+  "successful_runs": 3,
+  "source": ["linux-seed-301.json", "linux-seed-302.json", "linux-seed-303.json"]
+}

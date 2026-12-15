@@ -17,7 +17,10 @@ $required = @(
   'experiments/raw/seed-102.json',
   'experiments/raw/seed-103.json',
   'experiments/raw/three-run-summary.json',
-  'experiments/raw/three-run-summary.csv'
+  'experiments/raw/three-run-summary.csv',
+  'experiments/raw/linux-three-run-summary.json',
+  'experiments/raw/linux-three-run-summary.csv',
+  'experiments/raw/robustness-linearization.md'
 )
 foreach ($path in $required) {
   if (-not (Test-Path -LiteralPath $path)) { throw "missing required artifact: $path" }
@@ -59,6 +62,11 @@ $summary = Get-Content -Raw 'experiments/raw/three-run-summary.json' | ConvertFr
 if ($summary.runs -ne 3 -or $summary.successful_runs -ne 3 -or $summary.min_duration_ms -ne 7390 -or $summary.max_duration_ms -ne 7605) {
   throw 'three-run quantitative summary does not match preserved run records'
 }
+$linuxSummary = Get-Content -Raw 'experiments/raw/linux-three-run-summary.json' | ConvertFrom-Json
+if ($linuxSummary.runs -ne 3 -or $linuxSummary.successful_runs -ne 3 -or $linuxSummary.min_duration_ms -ne 7345 -or $linuxSummary.max_duration_ms -ne 7471) {
+  throw 'Linux three-run quantitative summary is not verified'
+}
+Assert-Text 'experiments/raw/robustness-linearization.md' 'Result: PASS'
 Assert-Text 'experiments/raw/request-history.csv' '^timestamp_ms,operation,key,value,result'
 Assert-Text 'experiments/raw/request-history.csv' ',put,smoke-key,smoke-value,ok'
 Assert-Text 'experiments/raw/request-history.csv' ',get,smoke-key,smoke-value,ok'
