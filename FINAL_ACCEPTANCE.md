@@ -5,7 +5,7 @@ and real artifact exist; source presence alone is not acceptance.
 
 | Area | Runtime/source evidence | Commit | Verification | Result |
 |---|---|---|---|---|
-| Admission pressure | `server/etcdserver/api/v3rpc/admission.go`, `server/etcdserver/v3_server.go`, `server/storage/backend/{backend.go,batch_tx.go}` | `2b002af`, `deaf02c`, `6a9c345` | `go test ./server/intelligence`; gRPC load experiment required | PARTIAL |
+| Admission pressure | `server/etcdserver/api/v3rpc/admission.go`, `server/etcdserver/v3_server.go`, `server/storage/backend/{backend.go,batch_tx.go}` | `2b002af`, `deaf02c`, `6a9c345` | `go test ./server/intelligence`; three fresh Linux three-node concurrent v3 load runs in `experiments/raw/admission-load-*` | PASS (representative load evidence) |
 | Raft evidence | `server/etcdserver/{v3_server.go,raft.go,server.go}` | `52b2746` | batch WAL/Apply evidence test and leader-failure experiment required | PARTIAL |
 | MVCC compaction | `server/etcdserver/api/v3compactor/periodic.go` | `d3de3c5` | compactor tests and fixed/adaptive three-run data required | PARTIAL |
 | Watch isolation | `server/etcdserver/api/v3rpc/watch.go` | `928259a`, `2e0908a` | established-stream slow-consumer and recovery test required; Linux `Issue20221`/`Issue15271` robustness runs | PASS (representative recovery evidence) |

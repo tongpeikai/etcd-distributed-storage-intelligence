@@ -27,6 +27,10 @@ $required = @(
   'experiments/raw/policy-benchmark-1.log',
   'experiments/raw/policy-benchmark-2.log',
   'experiments/raw/policy-benchmark-3.log',
+  'experiments/raw/admission-load-summary.md',
+  'experiments/raw/admission-load-1.json',
+  'experiments/raw/admission-load-2.json',
+  'experiments/raw/admission-load-3.json',
   'experiments/raw/robustness-linearization.md'
 )
 foreach ($path in $required) {
@@ -110,6 +114,7 @@ Assert-Text 'experiments/raw/linux-test-evidence.md' 'Issue15220'
 Assert-Text 'experiments/raw/policy-benchmark-summary.md' 'AdmissionPolicy'
 Assert-Text 'experiments/raw/policy-benchmark-summary.md' 'CompactionPlanner'
 Assert-Text 'experiments/raw/policy-benchmark-summary.md' 'LeaseBudget'
+Assert-Text 'experiments/raw/admission-load-summary.md' 'Successful'
 Assert-Text 'experiments/raw/request-history.csv' '^timestamp_ms,operation,key,value,result'
 Assert-Text 'experiments/raw/request-history.csv' ',put,smoke-key,smoke-value,ok'
 Assert-Text 'experiments/raw/request-history.csv' ',get,smoke-key,smoke-value,ok'

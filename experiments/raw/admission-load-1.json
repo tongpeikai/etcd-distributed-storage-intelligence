@@ -1,0 +1,1 @@
+{"scenario":"admission-concurrent-load","writes":20,"reads":20,"write_ms":66,"read_ms":53,"total_ms":119,"successful":true}
