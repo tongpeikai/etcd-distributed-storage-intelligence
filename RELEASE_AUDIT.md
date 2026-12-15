@@ -48,7 +48,8 @@ fixed and re-reviewed with focused tests and affected robustness scenarios.
   absolute paths.
 - No sensitive credentials or unrelated build artifacts were found in the
   release evidence reviewed.
-- Final audited commit is `7492b75`; the working tree is clean.
+- Final audited commit is the current `HEAD` containing this report; the
+  working tree is clean.
 
 ## Post-audit fixes
 
