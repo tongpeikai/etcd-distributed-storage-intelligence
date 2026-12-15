@@ -13,3 +13,6 @@ Environment: WSL2 native filesystem `/home/kyle/etcd-fresh`, Go 1.27.5,
 - `go test -count=1 -timeout=4m ./tests/robustness -run '^TestRobustnessRegression/Issue20221$'` — PASS (blackhole until snapshot)
 - `go test -count=1 -timeout=4m ./tests/robustness -run '^TestRobustnessRegression/Issue15271$'` — PASS (network blackhole/watch recovery)
 - `bash scripts/run_maintenance_guard_e2e.sh /home/kyle/etcd-maintenance-e2e` — PASS (three-node quorum check, persisted snapshot/state, idempotent recovery)
+- `go test -count=1 ./server/lease -run 'TestLessorRenewExtendPileup|TestLessorCheckpointsRestoredOnPromote|TestLessorCheckpointPersistenceAfterRestart'` — PASS (expiry pressure and recovery)
+- `go test -count=1 -timeout=4m ./tests/robustness -run '^TestRobustnessRegression/Issue14370$'` — PASS (WAL save/persistence failpoint recovery)
+- `go test -count=1 -timeout=4m ./tests/robustness -run '^TestRobustnessRegression/Issue15220$'` — PASS (combined KV/delete/lease/watch crash recovery)
