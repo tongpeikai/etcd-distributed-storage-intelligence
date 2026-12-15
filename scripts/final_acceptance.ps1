@@ -21,6 +21,8 @@ $required = @(
   'experiments/raw/linux-three-run-summary.json',
   'experiments/raw/linux-three-run-summary.csv',
   'experiments/raw/linux-test-evidence.md',
+  'experiments/raw/maintenance-result.json',
+  'experiments/raw/maintenance-state.json',
   'experiments/raw/robustness-linearization.md'
 )
 foreach ($path in $required) {
@@ -96,6 +98,8 @@ Assert-Text 'experiments/raw/linux-test-evidence.md' 'go test -race -count=1'
 Assert-Text 'experiments/raw/linux-test-evidence.md' 'PASS'
 Assert-Text 'experiments/raw/linux-test-evidence.md' 'Issue20221'
 Assert-Text 'experiments/raw/linux-test-evidence.md' 'Issue15271'
+Assert-Text 'experiments/raw/maintenance-result.json' 'idempotent'
+Assert-Text 'experiments/raw/maintenance-state.json' 'completed'
 Assert-Text 'experiments/raw/request-history.csv' '^timestamp_ms,operation,key,value,result'
 Assert-Text 'experiments/raw/request-history.csv' ',put,smoke-key,smoke-value,ok'
 Assert-Text 'experiments/raw/request-history.csv' ',get,smoke-key,smoke-value,ok'
