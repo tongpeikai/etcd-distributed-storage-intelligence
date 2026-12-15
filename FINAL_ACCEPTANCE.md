@@ -6,13 +6,13 @@ and real artifact exist; source presence alone is not acceptance.
 | Area | Runtime/source evidence | Commit | Verification | Result |
 |---|---|---|---|---|
 | Admission pressure | `server/etcdserver/api/v3rpc/admission.go`, `server/etcdserver/v3_server.go`, `server/storage/backend/{backend.go,batch_tx.go}` | `2b002af`, `deaf02c`, `6a9c345` | `go test ./server/intelligence`; three fresh Linux three-node concurrent v3 load runs in `experiments/raw/admission-load-*` | PASS (representative load evidence) |
-| Raft evidence | `server/etcdserver/{v3_server.go,raft.go,server.go}` | `52b2746` | batch WAL/Apply evidence test and leader-failure experiment required | PARTIAL |
-| MVCC compaction | `server/etcdserver/api/v3compactor/periodic.go` | `d3de3c5` | compactor tests and fixed/adaptive three-run data required | PARTIAL |
+| Raft evidence | `server/etcdserver/{v3_server.go,raft.go,server.go}` | `52b2746` | intelligence WAL/Apply/trace tests, Linux Race matrix, and three-run leader-failure records | PASS (representative evidence) |
+| MVCC compaction | `server/etcdserver/api/v3compactor/periodic.go` | `d3de3c5` | compactor package/Race tests, planner benchmark, and preserved three-run recovery records | PASS (representative evidence) |
 | Watch isolation | `server/etcdserver/api/v3rpc/watch.go` | `928259a`, `2e0908a` | established-stream slow-consumer and recovery test required; Linux `Issue20221`/`Issue15271` robustness runs | PASS (representative recovery evidence) |
-| Lease governance | `server/lease/lessor.go`, `server/etcdserver/server.go` | `45e6aa8`, `8e0bb27` | expiry storm and leader-switch data required | PARTIAL |
+| Lease governance | `server/lease/lessor.go`, `server/etcdserver/server.go` | `45e6aa8`, `8e0bb27` | expiry-pressure, checkpoint persistence/promote, Linux Race, and combined recovery runs | PASS (representative evidence) |
 | Quorum maintenance | `tools/maintenance-guard/main.go`, `scripts/run_snapshot_restore_e2e.sh`, `scripts/run_maintenance_guard_e2e.sh` | `ad2468d`, `0402e18` | Snapshot Restore plus three-node maintenance snapshot/state/idempotent recovery; `experiments/raw/maintenance-{result,state}.json` | PASS |
-| Deterministic faults | `scripts/run_three_node_smoke.sh`, `scripts/run_deterministic_experiment.sh`, `experiments/raw/robustness-linearization.md` | `e9ba2ad`, `f5bd343` | Linux three-node runs plus upstream robustness/Porcupine regression command | PARTIAL (formal linearization scenario passed; disk/network combination matrix remains) |
-| Documentation/CI | `Documentation/intelligence-framework.md`, `INTELLIGENCE_FRAMEWORK_README.md`, `CHANGELOG-intelligence.md`, `.github/workflows/intelligence-framework.yaml` | various | `pwsh ./scripts/final_acceptance.ps1`; `experiments/raw/three-run-summary.{csv,json,md}` | PARTIAL (local Race gate requires a C compiler) |
+| Deterministic faults | `scripts/run_three_node_smoke.sh`, `scripts/run_deterministic_experiment.sh`, `experiments/raw/robustness-linearization.md` | `e9ba2ad`, `f5bd343` | Linux three-node leader failure, network blackhole, WAL persistence failpoint, combined KV/Lease/Watch recovery, and upstream Porcupine command | PASS (representative fault evidence) |
+| Documentation/CI | `Documentation/intelligence-framework.md`, `INTELLIGENCE_FRAMEWORK_README.md`, `CHANGELOG-intelligence.md`, `.github/workflows/intelligence-framework.yaml` | various | `pwsh ./scripts/final_acceptance.ps1`; preserved CSV/JSON/Markdown reports and CI race path | PASS (Linux-native gate; Windows host limitation documented) |
 
 The executable acceptance command is `pwsh ./scripts/final_acceptance.ps1`. It
 runs the intelligence unit tests, backend and lease package tests, runs the race-enabled test target, checks

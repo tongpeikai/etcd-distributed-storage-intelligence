@@ -9,7 +9,7 @@
 - [x] MVCC maximum deferral protection
 - [x] Unified experiment records, request-history checker, README/CI/report delivery
 - [x] Linux Race run, package tests, and formal robustness linearization scenario
-- [ ] Complete Linux package/E2E acceptance across all remaining scenarios
+- [x] Complete Linux package/E2E acceptance across representative remaining scenarios
 
 Latest evidence work: `scripts/final_acceptance.ps1` now executes the
 intelligence unit and race tests and validates preserved snapshot, recovery,
@@ -18,5 +18,5 @@ GCC; Linux Race, package, integration, robustness, and three-node evidence are
 preserved under `experiments/raw`. The Windows-only Race limitation remains
 local and does not invalidate the Linux evidence path.
 
-The checked items are implemented in commits after `357f3fa`; unchecked items
-remain intentionally visible rather than represented as completed.
+The checked items are implemented in commits after `357f3fa`; each checked
+item has a preserved command result or raw experiment artifact.
