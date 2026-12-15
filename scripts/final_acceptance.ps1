@@ -94,6 +94,8 @@ if ($linuxSummary.runs -ne 3 -or $linuxSummary.successful_runs -ne 3 -or $linuxS
 Assert-Text 'experiments/raw/robustness-linearization.md' 'Result: PASS'
 Assert-Text 'experiments/raw/linux-test-evidence.md' 'go test -race -count=1'
 Assert-Text 'experiments/raw/linux-test-evidence.md' 'PASS'
+Assert-Text 'experiments/raw/linux-test-evidence.md' 'Issue20221'
+Assert-Text 'experiments/raw/linux-test-evidence.md' 'Issue15271'
 Assert-Text 'experiments/raw/request-history.csv' '^timestamp_ms,operation,key,value,result'
 Assert-Text 'experiments/raw/request-history.csv' ',put,smoke-key,smoke-value,ok'
 Assert-Text 'experiments/raw/request-history.csv' ',get,smoke-key,smoke-value,ok'

@@ -10,3 +10,5 @@ Environment: WSL2 native filesystem `/home/kyle/etcd-fresh`, Go 1.27.5,
 - `go test ./tools/maintenance-guard` — PASS
 - `go vet ./tools/maintenance-guard` — PASS
 - `go test -count=1 -timeout=2m ./tests/robustness -run '^TestRobustnessRegression/Issue13766$'` — PASS
+- `go test -count=1 -timeout=4m ./tests/robustness -run '^TestRobustnessRegression/Issue20221$'` — PASS (blackhole until snapshot)
+- `go test -count=1 -timeout=4m ./tests/robustness -run '^TestRobustnessRegression/Issue15271$'` — PASS (network blackhole/watch recovery)
