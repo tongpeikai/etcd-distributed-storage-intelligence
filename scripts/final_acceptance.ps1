@@ -37,15 +37,39 @@ go test ./server/intelligence 2>&1 | Tee-Object -FilePath $testLog
 if ($LASTEXITCODE -ne 0) { throw 'intelligence unit tests failed' }
 
 $raceLog = 'experiments/raw/acceptance-race.log'
-go test -race ./server/intelligence 2>&1 | Tee-Object -FilePath $raceLog
-if ($LASTEXITCODE -ne 0) { throw 'intelligence race tests failed' }
+if ($env:OS -eq 'Windows_NT') {
+  # Windows checkouts may not have a native CGO compiler. Use the already
+  # provisioned WSL native checkout so this gate still executes the race test.
+  $wslCommand = "cd /home/kyle/etcd-fresh && env PATH=/home/kyle/toolchain/go/bin:/usr/bin:/bin:/usr/sbin:/sbin GOPATH=/mnt/c/Users/admin/go CGO_ENABLED=1 go test -race ./server/intelligence ./server/lease"
+  $previousErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  wsl.exe -- bash -lc $wslCommand 2> $null | Tee-Object -FilePath $raceLog
+  $ErrorActionPreference = $previousErrorAction
+} else {
+  go test -race ./server/intelligence ./server/lease 2>&1 | Tee-Object -FilePath $raceLog
+}
+if ($LASTEXITCODE -ne 0) { throw 'intelligence/lease race tests failed' }
 
 $backendLog = 'experiments/raw/acceptance-backend.log'
-go test -count=1 ./server/storage/backend 2>&1 | Tee-Object -FilePath $backendLog
+if ($env:OS -eq 'Windows_NT') {
+  $previousErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  wsl.exe -- bash -lc "cd /home/kyle/etcd-fresh && env PATH=/home/kyle/toolchain/go/bin:/usr/bin:/bin:/usr/sbin:/sbin GOPATH=/mnt/c/Users/admin/go CGO_ENABLED=1 go test -count=1 ./server/storage/backend" 2> $null | Tee-Object -FilePath $backendLog
+  $ErrorActionPreference = $previousErrorAction
+} else {
+  go test -count=1 ./server/storage/backend 2>&1 | Tee-Object -FilePath $backendLog
+}
 if ($LASTEXITCODE -ne 0) { throw 'backend tests failed' }
 
 $leaseLog = 'experiments/raw/acceptance-lease.log'
-go test -count=1 ./server/lease 2>&1 | Tee-Object -FilePath $leaseLog
+if ($env:OS -eq 'Windows_NT') {
+  $previousErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  wsl.exe -- bash -lc "cd /home/kyle/etcd-fresh && env PATH=/home/kyle/toolchain/go/bin:/usr/bin:/bin:/usr/sbin:/sbin GOPATH=/mnt/c/Users/admin/go CGO_ENABLED=1 go test -count=1 ./server/lease" 2> $null | Tee-Object -FilePath $leaseLog
+  $ErrorActionPreference = $previousErrorAction
+} else {
+  go test -count=1 ./server/lease 2>&1 | Tee-Object -FilePath $leaseLog
+}
 if ($LASTEXITCODE -ne 0) { throw 'lease tests failed' }
 
 $restore = Get-Content -Raw experiments/raw/snapshot-restore/result.json | ConvertFrom-Json
