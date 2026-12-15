@@ -98,3 +98,29 @@ func TestPolicies(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func BenchmarkAdmissionPolicy(b *testing.B) {
+	a := NewAdmission(64, 128, 8)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		write := i&1 == 0
+		if a.Admit(write).Allowed {
+			a.Release(write)
+		}
+		a.Observe(Pressure{PendingRaft: i % 32, CommitLatency: time.Duration(i%7) * time.Millisecond})
+	}
+}
+
+func BenchmarkCompactionPlanner(b *testing.B) {
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = PlanCompaction(int64(100+i%100), int64(50+i%900), int64(1000+i%100), float64(i%100)/100, 10)
+	}
+}
+
+func BenchmarkLeaseBudget(b *testing.B) {
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = LeaseBudget(i%10000, 1+(i%20000))
+	}
+}

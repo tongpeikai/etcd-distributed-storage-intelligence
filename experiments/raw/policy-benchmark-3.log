@@ -1,0 +1,9 @@
+goos: windows
+goarch: amd64
+pkg: go.etcd.io/etcd/server/v3/intelligence
+cpu: Intel(R) Core(TM) Ultra 7 270K Plus
+BenchmarkAdmissionPolicy-24      	 3636649	        33.39 ns/op
+BenchmarkCompactionPlanner-24    	947292610	         0.1308 ns/op
+BenchmarkLeaseBudget-24          	859146442	         0.1776 ns/op
+PASS
+ok  	go.etcd.io/etcd/server/v3/intelligence	0.959s
