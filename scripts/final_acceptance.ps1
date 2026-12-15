@@ -20,6 +20,7 @@ $required = @(
   'experiments/raw/three-run-summary.csv',
   'experiments/raw/linux-three-run-summary.json',
   'experiments/raw/linux-three-run-summary.csv',
+  'experiments/raw/linux-test-evidence.md',
   'experiments/raw/robustness-linearization.md'
 )
 foreach ($path in $required) {
@@ -91,6 +92,8 @@ if ($linuxSummary.runs -ne 3 -or $linuxSummary.successful_runs -ne 3 -or $linuxS
   throw 'Linux three-run quantitative summary is not verified'
 }
 Assert-Text 'experiments/raw/robustness-linearization.md' 'Result: PASS'
+Assert-Text 'experiments/raw/linux-test-evidence.md' 'go test -race -count=1'
+Assert-Text 'experiments/raw/linux-test-evidence.md' 'PASS'
 Assert-Text 'experiments/raw/request-history.csv' '^timestamp_ms,operation,key,value,result'
 Assert-Text 'experiments/raw/request-history.csv' ',put,smoke-key,smoke-value,ok'
 Assert-Text 'experiments/raw/request-history.csv' ',get,smoke-key,smoke-value,ok'
